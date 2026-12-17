@@ -21,10 +21,10 @@
 :root[data-theme=dark]{color-scheme:dark;--bg:#1a0b13;--sf:#2a1220;--ln:#44203a;--ink:#fbe9f1;--mut:#c9a0b7;--tom:#a3245a;--tomd:#7d1a45;--plate:#fff7f2;--plate2:#f5dde8}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-.hello{position:relative;background:var(--lem);color:#2b1020;border-radius:20px;padding:16px 60px 16px 20px;margin:10px 0 6px;max-width:760px}
+.hello{position:relative;background:#cfe8ff;color:#12304d;border-radius:20px;padding:16px 60px 16px 20px;margin:10px 0 6px;max-width:760px}
 .hello h2{font-size:24px;margin:0 0 6px}
 .hello ul{margin:0;padding-left:20px;display:grid;gap:4px}
-.hello .x{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.5);color:#2b1020}
+.hello .x{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.6);color:#12304d}
 .hello .tip{margin:10px 0 0;font-size:14px;opacity:.85}
 .hello .news{margin-top:12px;background:rgba(255,255,255,.55);border-radius:14px;padding:10px 14px}
 .hello .news p{margin:2px 0 0;white-space:pre-line}
@@ -644,7 +644,7 @@ function rHead(){
  $('#goal').textContent=fmt(G.k);
  $('#wat').textContent=fmt(d.water/1000,1)+' l';
  const C=2*Math.PI*94,pr=Math.min(t.k/G.k,1);
- const r=$('#ring');r.setAttribute('stroke-dasharray',(C*pr)+' '+C);r.setAttribute('stroke',left<0?'#2b1020':'var(--tom)');
+ const r=$('#ring');r.setAttribute('stroke-dasharray',(C*pr)+' '+C);r.setAttribute('stroke',left<0?'#2b1020':'var(--tom)');r.style.opacity=pr>0.005?1:0;
  $('#mac').innerHTML=[['Kohlenhydrate',t.c,G.c,'var(--lem)'],['Eiweiß',t.p,G.p,'#8fe3a8'],['Fett',t.f,G.f,'#a9c4ff']].map(([n,v,g,col])=>
   `<div class="r"><div class="t"><span>${n}</span><span>${fmt(v)} / ${fmt(g)} g</span></div><div class="trk"><i style="width:${Math.min(v/g*100,100)}%;background:${col}"></i></div></div>`).join('');
 }
@@ -781,6 +781,7 @@ function route(){
  const v=location.hash.slice(1);view=['tagebuch','fasten','rezepte','gewicht','profil'].includes(v)?v:'tagebuch';
  document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+view);
  document.querySelector('.hero').hidden=view!=='tagebuch';
+ if(typeof rHello==='function')rHello();
  document.querySelectorAll('nav.tabs a').forEach(a=>a.dataset.v===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  if(view==='profil')fillProfile();
  if(view==='gewicht'){if(!$('#wdate').value)$('#wdate').value=today();drawW()}
@@ -1154,7 +1155,7 @@ const TIPS=['Iss langsam: Das Sättigungsgefühl setzt erst nach etwa 20 Minuten
 const nickName=()=>(S.me&&S.me.nick)||(ME&&ME.name||'').trim().split(/\s+/)[0]||'';
 function streak(){let n=0,d=today();if(!day(d).entries.length)d=shift(d,-1);while(day(d).entries.length&&n<999){n++;d=shift(d,-1)}return n}
 function rHello(){
- const box=$('#hello');if(helloOff){box.hidden=true;return}
+ const box=$('#hello');if(helloOff||view!=='tagebuch'){box.hidden=true;return}
  const h=new Date().getHours(),nm=nickName(),G=goals(),L=[];
  $('#hg').textContent=(h<5?'Noch wach':h<11?'Guten Morgen':h<17?'Hallo':h<22?'Guten Abend':'Gute Nacht')+(nm?', '+nm:'')+'!';
  const F=S.fast;
