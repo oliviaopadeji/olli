@@ -164,7 +164,26 @@ dialog::backdrop{background:rgba(40,8,25,.5)}
 .fring svg{width:100%;height:auto;display:block}
 .fring .pc{color:var(--ink)}
 .fring .pc span{color:var(--mut)}
+.fring .pc small{font-size:13px;color:var(--mut);margin-top:4px}
+.fphase{display:grid;gap:4px;text-align:center;background:var(--bg);border:2px solid var(--ln);border-radius:16px;padding:12px 14px;margin:6px 0 14px}
+.fphase b{font-size:20px}.fphase span{font-size:14px;color:var(--mut)}
+.fphase.on{border-color:var(--tom)}.fphase.on b{color:var(--tom)}
+.fphase.done{border-color:#2e9a5a;background:#e9f7ee}.fphase.done b{color:#1f7a44}.fphase.done span{color:#2d5a3f}
+.fq{font-weight:800;font-size:14px;margin:0 0 6px;text-align:center}
+.ftl{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;align-items:end;margin:4px 0}
+.ftl .ftlbar{grid-column:1/-1;grid-row:2}
+.ftl small{display:block;font-size:12px;color:var(--mut);font-weight:600}.ftl b{font-size:15px;white-space:nowrap}
+.ftlbar{height:10px;border-radius:99px;background:var(--ln);overflow:hidden}
+.ftlbar i{display:block;height:100%;width:0;background:var(--tom);border-radius:99px;transition:width .5s}
+.ftl.done .ftlbar i{background:#2e9a5a}
+.fnext{text-align:center;font-size:14px;color:var(--mut);margin:10px 0 0}
+.fedit,.fhow{margin-top:14px;font-size:14px}.fedit summary,.fhow summary{cursor:pointer;font-weight:700;color:var(--tom)}
+.fedit label{display:grid;gap:4px;margin-top:8px;font-weight:600}.fedit input{width:100%;box-sizing:border-box}
+.fhow ol{padding-left:20px;display:grid;gap:6px;margin:8px 0 0}
 .fstat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:center}
+.fstat input{width:100%;min-width:0;box-sizing:border-box}
+#plans{justify-content:center}
+@media(max-width:480px){.fstat{grid-template-columns:1fr;gap:16px}}
 .hist{list-style:none;padding:0;margin:8px 0 0}
 .hist li{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--ln);padding:10px 0;font-size:15px}
 .hist button{border:0;background:none;color:var(--mut);min-width:44px;min-height:36px;font-size:18px}
@@ -240,20 +259,31 @@ dialog::backdrop{background:rgba(40,8,25,.5)}
   <div class="cols">
    <div class="card">
     <h2>Intervallfasten</h2>
-    <p class="msg">Wähle deinen Rhythmus: Stunden fasten zu Stunden essen.</p>
+    <div class="fphase" id="fphase"><b id="fpt">Du isst gerade</b><span id="fpd">Starte das Fasten nach deiner letzten Mahlzeit.</span></div>
+    <p class="fq">Dein Rhythmus</p>
     <div class="chips" id="plans"></div>
+    <p class="msg" id="fplanx" style="text-align:center;margin:6px 0 0"></p>
     <div class="fring">
      <svg viewBox="0 0 240 240" aria-hidden="true">
       <circle cx="120" cy="120" r="100" fill="none" stroke="var(--ln)" stroke-width="16"/>
-      <circle id="fring" cx="120" cy="120" r="100" fill="none" stroke="var(--ew)" stroke-width="16" stroke-linecap="round" transform="rotate(-90 120 120)" stroke-dasharray="0 999"/>
+      <circle id="fring" cx="120" cy="120" r="100" fill="none" stroke="var(--tom)" stroke-width="16" stroke-linecap="round" transform="rotate(-90 120 120)" stroke-dasharray="0 999" style="transition:stroke-dasharray .5s,stroke .3s"/>
      </svg>
-     <div class="pc"><b id="ftime">00:00</b><span id="flab">Essensphase</span></div>
+     <div class="pc"><span id="ftop">Fastenzeit</span><b id="ftime">16:00</b><span id="flab">Stunden</span><small id="fpct"></small></div>
     </div>
-    <div class="fstat">
-     <label>Fasten begonnen<input type="datetime-local" id="fstart"></label>
-     <div style="display:grid;gap:4px;font-size:14px;font-weight:600">Ziel erreicht um<span class="big" id="fend" style="font-size:24px">–</span></div>
+    <div class="ftl" id="ftl">
+     <div><small>Start</small><b id="fs1">jetzt</b></div>
+     <div class="ftlbar"><i id="ftlfill"></i></div>
+     <div style="text-align:right"><small>Wieder essen ab</small><b id="fend">–</b></div>
     </div>
-    <div class="row" style="margin-top:16px;justify-content:center"><button class="btn p" id="fbtn" style="min-width:220px">Fasten starten</button></div>
+    <p class="fnext" id="fnext"></p>
+    <div class="row" style="margin-top:12px;justify-content:center"><button class="btn p" id="fbtn" style="min-width:220px">Fasten starten</button></div>
+    <details class="fedit" id="fedit" hidden><summary>Startzeit korrigieren</summary><label>Fasten begonnen am<input type="datetime-local" id="fstart"></label><small>Falls du vergessen hast, rechtzeitig auf „Fasten starten“ zu tippen.</small></details>
+    <details class="fhow"><summary>So funktioniert's</summary><ol>
+     <li><b>Rhythmus wählen:</b> 16:8 heißt 16 Stunden nichts essen, danach 8 Stunden essen.</li>
+     <li><b>Nach der letzten Mahlzeit</b> auf „Fasten starten“ tippen. Wasser, ungesüßter Tee und schwarzer Kaffee sind erlaubt.</li>
+     <li><b>Der Ring füllt sich.</b> In der Mitte siehst du, wie lange es noch dauert.</li>
+     <li><b>Ring voll und grün:</b> geschafft! Tippe auf „Fasten beenden“ und iss wieder.</li>
+    </ol></details>
    </div>
    <div class="card">
     <h2>Verlauf</h2>
@@ -448,7 +478,7 @@ dialog::backdrop{background:rgba(40,8,25,.5)}
 </dialog>
 
 <dialog id="wdlg" aria-labelledby="wtit">
- <div class="wtop"><div class="logo"><svg width="34" height="34" viewBox="0 0 26 26" aria-hidden="true"><ellipse cx="13" cy="8" rx="6" ry="7" fill="#fff"/><rect x="11.5" y="13" width="3" height="12" rx="1.5" fill="#fff"/></svg>OLLi</div><h2 id="wtit" style="font-size:30px">Willkommen!</h2><p>Dein Ernährungstagebuch mit Rezepten, Fasten und Gewichtskurve.</p></div>
+ <div class="wtop"><div class="logo"><svg width="34" height="34" viewBox="0 0 26 26" aria-hidden="true"><ellipse cx="13" cy="8" rx="6" ry="7" fill="#fff"/><rect x="11.5" y="13" width="3" height="12" rx="1.5" fill="#fff"/></svg>OLLi</div><h2 id="wtit" style="font-size:30px">Schön Dich zu sehen!</h2><p>Dein Ernährungstagebuch mit Rezepten, Fasten und Gewichtskurve.</p></div>
  <form class="db" id="lform" style="padding-top:18px" hidden>
   <p class="msg" style="margin:0">Melde dich mit deiner E-Mail-Adresse an. Du bekommst einen Code per Mail, ein Passwort brauchst du nicht.</p>
   <label>E-Mail<input type="email" id="lmail" autocomplete="email" inputmode="email" required placeholder="name@beispiel.de"></label>
@@ -646,28 +676,49 @@ function rWeek(){
 const two=ms=>{const m=Math.max(0,Math.floor(ms/60000));return pad(Math.floor(m/60))+':'+pad(m%60)};
 const hm=t=>new Date(t).toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit'});
 const dtl=t=>{const d=new Date(t);return ymd(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
+const hmt=t=>new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+const dayw=t=>{const d=new Date(t),n=new Date();const k=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime();const df=Math.round((k(d)-k(n))/864e5);return df===0?'heute':df===1?'morgen':df===-1?'gestern':d.toLocaleDateString('de-DE',{weekday:'long'})};
+const when=t=>dayw(t)+' '+hmt(t)+' Uhr';
+const dur=ms=>{const m=Math.max(0,Math.round(ms/60000)),h=Math.floor(m/60),r=m%60;return h?h+' Std'+(r?' '+r+' Min':''):r+' Min'};
 function rFast(){
  const F=S.fast;
  $('#plans').innerHTML=PLANS.map(h=>`<button data-plan="${h}" aria-pressed="${F.plan===h}">${h}:${24-h}</button>`).join('');
+ $('#fplanx').textContent=`${F.plan} Stunden fasten, danach ${24-F.plan} Stunden essen.`;
  const on=!!F.start;
  $('#fbtn').textContent=on?'Fasten beenden':'Fasten starten';
- $('#fstart').disabled=!on;
+ $('#fedit').hidden=!on;$('#fstart').disabled=!on;
  if(on&&document.activeElement!==$('#fstart'))$('#fstart').value=dtl(F.start);
  if(!on)$('#fstart').value='';
- $('#fend').textContent=on?hm(F.start+F.plan*3600000):'–';
  const h=F.hist||[];
  $('#fsum').textContent=h.length?h.length+' Fastenzeiten, davon '+h.filter(x=>(x.e-x.s)>=x.plan*3600000).length+' mit erreichtem Ziel.':'Noch keine abgeschlossenen Fastenzeiten.';
  $('#fhist').innerHTML=h.slice(0,14).map((x,i)=>`<li><span>${esc(hm(x.s))} · ${x.plan}:${24-x.plan}</span><span><b>${two(x.e-x.s)} h</b> ${(x.e-x.s)>=x.plan*3600000?'✓':''}<button data-fdel="${i}" aria-label="Eintrag löschen">×</button></span></li>`).join('');
  tick();
 }
 function tick(){
- const F=S.fast,C=2*Math.PI*100,r=$('#fring');
+ const F=S.fast,C=2*Math.PI*100,r=$('#fring'),goal=F.plan*3600000,ph=$('#fphase'),now=Date.now();
+ const set=(id,t)=>{$(id).textContent=t};
  if(F.start){
-  const el=Date.now()-F.start,goal=F.plan*3600000,pr=Math.min(el/goal,1);
-  $('#ftime').textContent=two(el);
-  $('#flab').textContent=el>=goal?'Ziel erreicht!':'noch '+two(goal-el)+' h';
-  r.setAttribute('stroke-dasharray',(C*pr)+' '+C);
- }else{$('#ftime').textContent='00:00';$('#flab').textContent='Essensphase';r.setAttribute('stroke-dasharray','0 '+C)}
+  const el=now-F.start,left=goal-el,done=left<=0,pr=Math.min(el/goal,1),end=F.start+goal;
+  ph.className='fphase '+(done?'done':'on');
+  set('#fpt',done?'Geschafft! 🎉':'Du fastest gerade');
+  set('#fpd',done?'Dein Fastenziel ist erreicht. Du darfst wieder essen.':'Bitte nichts essen. Wasser, Tee und schwarzer Kaffee sind okay.');
+  set('#ftop',done?'Ziel erreicht':'Noch');
+  set('#ftime',done?two(el):two(left));
+  set('#flab',done?'Stunden gefastet':'Std : Min bis zum Ende');
+  set('#fpct',done?(el-goal>=60000?dur(el-goal)+' länger als geplant':''):Math.floor(pr*100)+' % geschafft · '+dur(el)+' vorbei');
+  r.setAttribute('stroke-dasharray',(C*pr)+' '+C);r.setAttribute('stroke',done?'#2e9a5a':'var(--tom)');r.style.opacity=pr>0.005?1:0;
+  $('#ftl').className='ftl'+(done?' done':'');$('#ftlfill').style.width=(pr*100)+'%';
+  set('#fs1',when(F.start));set('#fend',when(end));
+  set('#fnext',done?`Dein Essensfenster geht bis ${when(end+(24-F.plan)*3600000)}.`:`Ab ${when(end)} darfst du wieder essen.`);
+ }else{
+  ph.className='fphase';
+  set('#fpt','Du isst gerade');set('#fpd','Tippe nach deiner letzten Mahlzeit auf „Fasten starten“.');
+  set('#ftop','Fastenzeit');set('#ftime',pad(F.plan)+':00');set('#flab','Stunden');set('#fpct','');
+  r.setAttribute('stroke-dasharray','0 '+C);r.setAttribute('stroke','var(--tom)');r.style.opacity=0;
+  $('#ftl').className='ftl';$('#ftlfill').style.width='0';
+  set('#fs1','jetzt');set('#fend',when(now+goal));
+  set('#fnext',`Startest du jetzt, darfst du ab ${when(now+goal)} wieder essen.`);
+ }
 }
 setInterval(()=>{if(view==='fasten')tick()},1000);
 
@@ -689,7 +740,7 @@ function drawW(){
  const svg=$('#wchart'),w=svg.clientWidth||600,h=240;
  const W=S.weights.slice().sort((a,b)=>a.d<b.d?-1:1),t=S.profile&&S.profile.target;
  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
- if(W.length<2){svg.innerHTML=`<text x="${w/2}" y="${h/2}" text-anchor="middle" fill="var(--mut)" font-size="14">Ab zwei Einträgen erscheint hier deine Kurve.</text>`;return}
+ if(W.length<2){svg.innerHTML=`<text x="${w/2}" y="${h/2}" text-anchor="middle" fill="var(--mut)" font-size="14"><tspan x="${w/2}" dy="-0.6em">Ab zwei Einträgen erscheint</tspan><tspan x="${w/2}" dy="1.4em">hier deine Kurve.</tspan></text>`;return}
  const xs=W.map(x=>parse(x.d).getTime()),vs=W.map(x=>x.kg).concat(t?[t]:[]);
  const lo=Math.floor(Math.min(...vs)-1),hi=Math.ceil(Math.max(...vs)+1),L=44,R=16,T=14,B=28;
  const X=v=>L+(v-xs[0])/((xs[xs.length-1]-xs[0])||1)*(w-L-R),Y=v=>T+(hi-v)/(hi-lo)*(h-T-B);
