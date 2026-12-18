@@ -185,6 +185,8 @@ dialog::backdrop{background:rgba(40,8,25,.5)}
 #plans{justify-content:center}
 @media(max-width:480px){.fstat{grid-template-columns:1fr;gap:16px}}
 .hist{list-style:none;padding:0;margin:8px 0 0}
+.stepf{display:grid;gap:6px;margin-top:10px}.stepf input{min-width:0;flex:1 1 0}.stepf .btn{flex:none;padding-left:16px;padding-right:16px}.stepf small{color:var(--mut)}
+.aform{display:grid;gap:12px;margin-top:12px;background:var(--bg);border:2px solid var(--ln);border-radius:16px;padding:14px}
 .hist li{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--ln);padding:10px 0;font-size:15px}
 .hist button{border:0;background:none;color:var(--mut);min-width:44px;min-height:36px;font-size:18px}
 #wchart{width:100%;height:240px;display:block}
@@ -221,7 +223,7 @@ dialog::backdrop{background:rgba(40,8,25,.5)}
    <div class="side">
     <div class="nums">
      <div><b id="eaten">0</b><small>gegessen</small></div>
-     <div><b id="goal">2.000</b><small>Tagesziel</small></div>
+     <div><b id="goal">2.000</b><small id="goall">Tagesziel</small></div>
      <div><b id="wat">0,0 l</b><small>Wasser</small></div>
     </div>
     <div class="mac" id="mac"></div>
@@ -239,6 +241,21 @@ dialog::backdrop{background:rgba(40,8,25,.5)}
      <h2>Persönliches Ziel berechnen</h2>
      <p class="msg">Bis dahin gilt ein Standardziel von 2.000 kcal. Mit Größe, Gewicht und Aktivität rechnet OLLi dein eigenes aus.</p>
      <a class="btn p" href="#profil" style="display:inline-flex;align-items:center;text-decoration:none">Ziel einrichten</a>
+    </div>
+    <div class="card" id="actc">
+     <h2>Bewegung</h2>
+     <div class="row" style="justify-content:space-between;align-items:baseline"><span class="big" id="abig">+0 kcal</span><small>mehr Essen erlaubt</small></div>
+     <form id="stepf" class="stepf"><label for="steps">Schritte</label><div class="row" style="flex-wrap:nowrap"><input type="number" id="steps" inputmode="numeric" min="0" max="100000" step="1" placeholder="z. B. 8000"><button class="btn p">Speichern</button></div><small id="stepk"></small></form>
+     <ul class="hist" id="alist"></ul>
+     <button class="btn" id="aadd" style="margin-top:10px">+ Sport eintragen</button>
+     <form id="aform" class="aform" hidden>
+      <label>Sportart<select id="asport"></select></label>
+      <label>Dauer in Minuten<input type="number" id="amin" min="1" max="600" value="30" inputmode="numeric"></label>
+      <label id="akl" hidden>Verbrauchte kcal<input type="number" id="akcal" min="1" max="3000" inputmode="numeric"></label>
+      <p class="msg" id="aprev" style="margin:0"></p>
+      <div class="row"><button class="btn p">Hinzufügen</button><button type="button" class="btn" id="acancel">Abbrechen</button></div>
+     </form>
+     <p class="msg" id="ahint" hidden style="margin:10px 0 0"></p>
     </div>
     <div class="card">
      <h2>Wasser</h2>
@@ -599,7 +616,7 @@ function apply(id,d){
  else if(id==='recipes')S.recipes=(d.list||[]).slice();
  else if(id==='codes')S.codes=Object.assign({},d.map||{});
  else if(id==='me')S.me=Object.assign({},d);
- else if(id.startsWith('day-'))S.days[id.slice(4)]={entries:(d.entries||[]).slice(),water:d.water||0};
+ else if(id.startsWith('day-'))S.days[id.slice(4)]={entries:(d.entries||[]).slice(),water:d.water||0,steps:d.steps||0,act:(d.act||[]).slice()};
 }
 const busy={},again={};
 async function flush(k){
@@ -614,7 +631,12 @@ function put(k){cache();flush(k)}
 const note=t=>{$('#sync').textContent=t};
 
 const day=(d=cur)=>S.days[d]||{entries:[],water:0};
-const setDay=(d,o)=>{S.days[d]=o;put('day-'+d)};
+const setDay=(d,o)=>{S.days[d]=Object.assign({entries:[],water:0},S.days[d]||{},o);put('day-'+d)};
+const SPORTS=[['Gehen / Spazieren',3.5],['Walking (zügig)',4.5],['Joggen (locker)',7],['Laufen (schnell)',10],['Radfahren (gemütlich)',5],['Radfahren (zügig)',8],['Spinning',8.5],['Schwimmen',6],['Krafttraining',5],['HIIT / Zirkeltraining',8],['Yoga',2.5],['Pilates',3],['Tanzen',5],['Wandern',6],['Fußball',7],['Tennis',7],['Volleyball',4],['Seilspringen',11],['Reiten',5.5],['Hausarbeit / Putzen',3.3],['Gartenarbeit',4],['Eigene Angabe (kcal)',0]];
+const bodyKg=()=>{const W=S.weights.slice().sort((a,b)=>a.d<b.d?-1:1);return (W.length&&W[W.length-1].kg)||(S.profile&&S.profile.w)||70};
+const stepKcal=st=>Math.round(Math.max(0,(st||0)-3000)*bodyKg()*0.0005);
+const burned=(d=cur)=>{const x=day(d);return stepKcal(x.steps)+(x.act||[]).reduce((a,b)=>a+(b.k||0),0)};
+const goalK=(d=cur)=>goals().k+burned(d);
 const tot=es=>es.reduce((a,e)=>(a.k+=e.k,a.c+=e.c,a.p+=e.p,a.f+=e.f,a),{k:0,c:0,p:0,f:0});
 function calcK(p){
  const b=10*p.w+6.25*p.h-5*p.age+(p.sex==='m'?5:-161);
@@ -636,7 +658,8 @@ function dLabel(s){
  return parse(s).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'});
 }
 function rHead(){
- const G=goals(),d=day(),t=tot(d.entries),left=G.k-t.k;
+ const G0=goals(),bk=burned(),K=G0.k+bk,sc=K/G0.k,G={k:K,c:G0.c*sc,p:G0.p*sc,f:G0.f*sc},d=day(),t=tot(d.entries),left=G.k-t.k;
+ $('#goall').textContent=bk?'Ziel inkl. Sport':'Tagesziel';
  $('#dlab').textContent=dLabel(cur);
  $('#left').textContent=fmt(Math.abs(left));
  $('#leftl').textContent=left>=0?'kcal übrig':'kcal über dem Ziel';
@@ -649,7 +672,7 @@ function rHead(){
   `<div class="r"><div class="t"><span>${n}</span><span>${fmt(v)} / ${fmt(g)} g</span></div><div class="trk"><i style="width:${Math.min(v/g*100,100)}%;background:${col}"></i></div></div>`).join('');
 }
 function rMeals(){
- const G=goals(),d=day();
+ const G={k:goalK()},d=day();
  $('#meals').innerHTML=MEALS.map(([id,name,sh])=>{
   const es=d.entries.filter(e=>e.m===id),t=tot(es);
   return `<section class="meal"><header><div><h3>${name}</h3><small>${fmt(t.k)} von ${fmt(G.k*sh)} kcal${es.length?' · KH '+fmt(t.c)+' g · E '+fmt(t.p)+' g · F '+fmt(t.f)+' g':''}</small></div><button class="add" data-add="${id}" aria-label="${name}: Lebensmittel hinzufügen">+</button></header>`+
@@ -657,6 +680,35 @@ function rMeals(){
  }).join('');
  $('#setup').hidden=!!S.profile;
 }
+function rAct(){
+ const d=day(),a=d.act||[],sk=stepKcal(d.steps),bk=burned();
+ $('#abig').textContent='+'+fmt(bk)+' kcal';
+ if(document.activeElement!==$('#steps'))$('#steps').value=d.steps||'';
+ $('#stepk').textContent=d.steps?`${fmt(d.steps)} Schritte = +${fmt(sk)} kcal`+(d.steps<=3000?' (die ersten 3.000 Schritte stecken schon im Grundbedarf)':''):'Die ersten 3.000 Schritte stecken schon im Grundbedarf, jeder weitere zählt.';
+ $('#alist').innerHTML=a.map(x=>`<li><span><b>${esc(x.n)}</b>${x.min?' · '+fmt(x.min)+' Min':''}</span><span><b>+${fmt(x.k)} kcal</b><button data-adel="${esc(x.id)}" aria-label="${esc(x.n)} löschen">×</button></span></li>`).join('');
+ const p=S.profile,hint=$('#ahint');
+ hint.hidden=!(p&&+p.act>1.2&&bk>0);
+ hint.textContent='Tipp: Wenn du Sport und Schritte hier einträgst, stell im Profil die Aktivität auf „kaum aktiv“. Sonst wird deine Bewegung doppelt gezählt.';
+}
+function aPrev(){
+ const i=+$('#asport').value,[n,met]=SPORTS[i],own=!met,m=+$('#amin').value||0;
+ $('#akl').hidden=!own;
+ $('#aprev').textContent=own?'Trag die kcal ein, z. B. von deiner Sportuhr.':m?`Ungefähr +${fmt(Math.round((met-1)*bodyKg()*m/60))} kcal (bei ${fmt(bodyKg(),1)} kg Körpergewicht)`:'';
+}
+$('#asport').innerHTML=SPORTS.map(([n],i)=>`<option value="${i}">${n}</option>`).join('');
+$('#asport').onchange=aPrev;$('#amin').oninput=aPrev;
+$('#aadd').onclick=()=>{$('#aform').hidden=false;$('#aadd').hidden=true;aPrev();$('#asport').focus()};
+$('#acancel').onclick=()=>{$('#aform').hidden=true;$('#aadd').hidden=false};
+$('#aform').addEventListener('submit',e=>{e.preventDefault();
+ const i=+$('#asport').value,[n,met]=SPORTS[i],m=Math.min(600,Math.max(0,+$('#amin').value||0));
+ const k=met?Math.round((met-1)*bodyKg()*m/60):Math.min(3000,Math.max(0,Math.round(+$('#akcal').value||0)));
+ if(!k){$('#aprev').textContent=met?'Bitte gib die Dauer in Minuten ein.':'Bitte gib die kcal ein.';return}
+ const d=day();setDay(cur,{act:[...(d.act||[]),{id:Date.now().toString(36),n:met?n:'Sport',min:m,k}]});
+ $('#aform').hidden=true;$('#aadd').hidden=false;$('#akcal').value='';render();toast(`${met?n:'Sport'}: +${fmt(k)} kcal`);
+});
+$('#stepf').addEventListener('submit',e=>{e.preventDefault();const st=Math.min(100000,Math.max(0,Math.round(+$('#steps').value||0)));setDay(cur,{steps:st});$('#steps').blur();render();toast(fmt(st)+' Schritte gespeichert')});
+$('#alist').addEventListener('click',e=>{const b=e.target.closest('[data-adel]');if(!b)return;const d=day(),gone=(d.act||[]).find(x=>x.id===b.dataset.adel);if(!gone)return;const dd=cur;
+ setDay(dd,{act:d.act.filter(x=>x!==gone)});render();toast(gone.n+' gelöscht',()=>{const x=day(dd);setDay(dd,{act:[...(x.act||[]),gone]});render()})});
 function glass(full){return `<svg viewBox="0 0 40 52"><path d="M6 4h28l-4 44H10z" fill="${full?'#4aa8e8':'none'}" fill-opacity="${full?.85:0}" stroke="${full?'#2b86c9':'var(--mut)'}" stroke-width="2.5" stroke-linejoin="round"/>${full?'<path d="M10 12h20" stroke="#fff" stroke-width="2" opacity=".6"/>':''}</svg>`}
 function rWater(){
  const G=goals(),w=day().water,n=Math.max(4,Math.round(G.w/250)),f=Math.round(w/250);
@@ -668,7 +720,7 @@ function rWeek(){
  const G=goals(),ds=Array.from({length:7},(_,i)=>shift(cur,i-6)),v=ds.map(d=>tot(day(d).entries).k);
  const mx=Math.max(G.k*1.25,...v),logged=v.filter(x=>x>0);
  $('#wavg').textContent=logged.length?'Durchschnitt '+fmt(logged.reduce((a,b)=>a+b,0)/logged.length)+' kcal an '+logged.length+' Tagen mit Einträgen':'Noch keine Einträge in dieser Woche.';
- $('#week').innerHTML=ds.map((d,i)=>`<div class="c${d===cur?' on':''}"><div class="h"><i class="${v[i]>G.k?'over':''}" style="height:${v[i]/mx*100}%" title="${fmt(v[i])} kcal"></i></div><span>${parse(d).toLocaleDateString('de-DE',{weekday:'short'}).slice(0,2)}</span></div>`).join('')+
+ $('#week').innerHTML=ds.map((d,i)=>`<div class="c${d===cur?' on':''}"><div class="h"><i class="${v[i]>goalK(d)?'over':''}" style="height:${v[i]/mx*100}%" title="${fmt(v[i])} kcal"></i></div><span>${parse(d).toLocaleDateString('de-DE',{weekday:'short'}).slice(0,2)}</span></div>`).join('')+
   `<div class="gline" style="bottom:calc(20px + (100% - 20px) * ${G.k/mx})" title="Ziel"></div>`;
 }
 
@@ -786,7 +838,7 @@ function route(){
  if(view==='profil')fillProfile();
  if(view==='gewicht'){if(!$('#wdate').value)$('#wdate').value=today();drawW()}
 }
-function render(){rHello();rHead();rMeals();rWater();rWeek();rFast();rWeight();rRecipes();if(view==='profil'&&!$('#pform').contains(document.activeElement))fillProfile()}
+function render(){rHello();rHead();rMeals();rAct();rWater();rWeek();rFast();rWeight();rRecipes();if(view==='profil'&&!$('#pform').contains(document.activeElement))fillProfile()}
 addEventListener('hashchange',route);
 
 // ---------- Toast/Undo ----------
@@ -1036,7 +1088,7 @@ $('#bout').addEventListener('click',e=>{
 const adlg=$('#adlg');let aRes=null,aLast=null,tImgs=[];
 const JSONSPEC='{"name":"Rezeptname","servings":Zahl,"time_min":Zahl,"ingredients":[{"name":"Zutat","grams":Zahl,"amount":"Menge in Küchensprache, z. B. 2 Stück, 1 EL, 200 ml","kcal":Zahl,"carbs":Zahl,"protein":Zahl,"fat":Zahl}],"steps":["erster Schritt","zweiter Schritt"],"tip":"kurzer Tipp oder leer"}';
 const RULES='Jede Zutat bekommt eine konkrete Menge in Gramm (auch Flüssigkeiten und Gewürze, grob geschätzt) und eine Menge in Küchensprache. Die Nährwerte jeder Zutat gelten für genau diese Menge und folgen deutschen Nährwerttabellen. Die Schritte sind konkret und in der richtigen Reihenfolge, ohne Nummern im Text, mit Zeiten, Hitze und Temperaturen.';
-const leftToday=()=>goals().k-tot(day(today()).entries).k;
+const leftToday=()=>goalK(today())-tot(day(today()).entries).k;
 function openAI(m){
  $('#a-gen').hidden=m!=='gen';$('#a-tt').hidden=m!=='tt';
  $('#atit').textContent=m==='gen'?'Rezept vorschlagen':'TikTok-Rezept importieren';
@@ -1162,13 +1214,13 @@ function rHello(){
  if(F.start){const el=Date.now()-F.start,gl=F.plan*36e5,pl=F.plan+':'+(24-F.plan);L.push(el>=gl?`Du hast dein ${pl}-Fasten geschafft (${two(el)} h). Du kannst es jetzt beenden.`:`Du fastest seit ${two(el)} h. Noch ${two(gl-el)} h bis zu deinem ${pl}-Ziel.`)}
  const st=streak();if(st>=2)L.push(`${st} Tage in Folge eingetragen. Weiter so!`);
  const y=tot(day(shift(today(),-1)).entries).k;
- if(y>0){const d=y-G.k;L.push(Math.abs(d)<=G.k*.1?`Gestern lagst du mit ${fmt(y)} kcal genau in deinem Ziel.`:d<0?`Gestern waren es ${fmt(y)} kcal, ${fmt(-d)} unter deinem Ziel.`:`Gestern waren es ${fmt(d)} kcal über dem Ziel. Heute ist ein neuer Tag.`)}
+ if(y>0){const gy=goalK(shift(today(),-1)),d=y-gy;L.push(Math.abs(d)<=gy*.1?`Gestern lagst du mit ${fmt(y)} kcal genau in deinem Ziel.`:d<0?`Gestern waren es ${fmt(y)} kcal, ${fmt(-d)} unter deinem Ziel.`:`Gestern waren es ${fmt(d)} kcal über dem Ziel. Heute ist ein neuer Tag.`)}
  const W=S.weights.slice().sort((a,b)=>a.d<b.d?-1:1),tg=S.profile&&S.profile.target;
  if(W.length>1){const ch=W[W.length-1].kg-W[0].kg,sg=(ch>0?'+':'')+fmt(ch,1)+' kg';
   if(tg){const rest=Math.abs(W[W.length-1].kg-tg);L.push(rest<.3?'Du hast dein Zielgewicht erreicht!':`Seit Beginn ${sg}, noch ${fmt(rest,1)} kg bis zu deinem Ziel.`)}else L.push(`Seit Beginn ${sg}.`)}
  const w=day(today()).water;if(h>=14&&w<G.w/2)L.push(`Denk ans Trinken: heute erst ${fmt(w/1000,1)} von ${fmt(G.w/1000,1)} l.`);
  if(!S.profile)L.push('Richte im Profil dein Ziel ein, dann rechnet OLLi deinen persönlichen Bedarf aus.');
- if(!L.length){const k=tot(day(today()).entries).k;L.push(k?`Heute schon ${fmt(k)} kcal eingetragen, noch ${fmt(Math.max(0,G.k-k))} kcal übrig.`:'Trag deine erste Mahlzeit für heute ein.')}
+ if(!L.length){const k=tot(day(today()).entries).k;L.push(k?`Heute schon ${fmt(k)} kcal eingetragen, noch ${fmt(Math.max(0,goalK(today())-k))} kcal übrig.`:'Trag deine erste Mahlzeit für heute ein.')}
  const ul=$('#hl');ul.textContent='';L.slice(0,3).forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.append(li)});
  $('#htip').textContent='Tipp des Tages: '+TIPS[Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5)%TIPS.length];
  const nt=NEWS&&typeof NEWS.text==='string'?NEWS.text.trim():'';$('#hnews').hidden=!nt;$('#hn').textContent=nt;
@@ -1190,6 +1242,8 @@ function rAccount(){
 }
 const wd=$('#wdlg');
 function step(id){['lform','cform','wform2'].forEach(x=>$('#'+x).hidden=x!==id);if(!wd.open)wd.showModal()}
+wd.addEventListener('close',()=>{if(!$('#wform2').hidden&&!(S.me&&S.me.done)){S.me=Object.assign({},S.me,{nick:$('#wnick').value.trim(),done:true});put('me');render();rAccount()}});
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
 function welcome(){rAccount();if(S.me&&S.me.done){if(wd.open)wd.close();return}$('#wnick').value=(S.me&&S.me.nick)||'';step('wform2')}
 wd.addEventListener('cancel',e=>e.preventDefault());
 $('#wform2').addEventListener('submit',e=>{e.preventDefault();S.me=Object.assign({},S.me,{nick:$('#wnick').value.trim(),done:true});put('me');wd.close();helloOff=false;render();rAccount()});
