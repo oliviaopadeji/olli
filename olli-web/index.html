@@ -242,21 +242,6 @@ dialog::backdrop{background:rgba(40,8,25,.5)}
      <p class="msg">Bis dahin gilt ein Standardziel von 2.000 kcal. Mit Größe, Gewicht und Aktivität rechnet OLLi dein eigenes aus.</p>
      <a class="btn p" href="#profil" style="display:inline-flex;align-items:center;text-decoration:none">Ziel einrichten</a>
     </div>
-    <div class="card" id="actc">
-     <h2>Bewegung</h2>
-     <div class="row" style="justify-content:space-between;align-items:baseline"><span class="big" id="abig">+0 kcal</span><small>mehr Essen erlaubt</small></div>
-     <form id="stepf" class="stepf"><label for="steps">Schritte</label><div class="row" style="flex-wrap:nowrap"><input type="number" id="steps" inputmode="numeric" min="0" max="100000" step="1" placeholder="z. B. 8000"><button class="btn p">Speichern</button></div><small id="stepk"></small></form>
-     <ul class="hist" id="alist"></ul>
-     <button class="btn" id="aadd" style="margin-top:10px">+ Sport eintragen</button>
-     <form id="aform" class="aform" hidden>
-      <label>Sportart<select id="asport"></select></label>
-      <label>Dauer in Minuten<input type="number" id="amin" min="1" max="600" value="30" inputmode="numeric"></label>
-      <label id="akl" hidden>Verbrauchte kcal<input type="number" id="akcal" min="1" max="3000" inputmode="numeric"></label>
-      <p class="msg" id="aprev" style="margin:0"></p>
-      <div class="row"><button class="btn p">Hinzufügen</button><button type="button" class="btn" id="acancel">Abbrechen</button></div>
-     </form>
-     <p class="msg" id="ahint" hidden style="margin:10px 0 0"></p>
-    </div>
     <div class="card">
      <h2>Wasser</h2>
      <div class="row" style="justify-content:space-between"><span class="big" id="wbig">0,0 l</span><small id="wgoal">Ziel 2,0 l</small></div>
@@ -320,27 +305,31 @@ dialog::backdrop{background:rgba(40,8,25,.5)}
   <div class="rgrid" id="rideas"></div>
  </section>
 
- <section class="view" id="v-gewicht" hidden>
+
+ <section class="view" id="v-sport" hidden>
   <div class="cols">
    <div class="stackc">
-    <div class="card">
-     <h2>Gewichtsverlauf</h2>
-     <div class="kpi" id="wkpi"></div>
-     <svg id="wchart" role="img" aria-label="Gewichtskurve"></svg>
+    <div class="card" id="actc">
+     <h2>Bewegung</h2>
+     <div class="row" style="justify-content:space-between;align-items:baseline"><span class="big" id="abig">+0 kcal</span><small>mehr Essen erlaubt</small></div>
+     <form id="stepf" class="stepf"><label for="steps">Schritte</label><div class="row" style="flex-wrap:nowrap"><input type="number" id="steps" inputmode="numeric" min="0" max="100000" step="1" placeholder="z. B. 8000"><button class="btn p">Speichern</button></div><small id="stepk"></small></form>
+     <ul class="hist" id="alist"></ul>
+     <button class="btn" id="aadd" style="margin-top:10px">+ Sport eintragen</button>
+     <form id="aform" class="aform" hidden>
+      <label>Sportart<select id="asport"></select></label>
+      <label>Dauer in Minuten<input type="number" id="amin" min="1" max="600" value="30" inputmode="numeric"></label>
+      <label id="akl" hidden>Verbrauchte kcal<input type="number" id="akcal" min="1" max="3000" inputmode="numeric"></label>
+      <p class="msg" id="aprev" style="margin:0"></p>
+      <div class="row"><button class="btn p">Hinzufügen</button><button type="button" class="btn" id="acancel">Abbrechen</button></div>
+     </form>
+     <p class="msg" id="ahint" hidden style="margin:10px 0 0"></p>
     </div>
    </div>
    <div class="stackc">
     <div class="card">
-     <h2>Gewicht eintragen</h2>
-     <form id="wform" class="fg" style="margin-top:8px">
-      <label>Gewicht (kg)<input type="number" id="wkg" step="0.1" min="20" max="400" inputmode="decimal" required></label>
-      <label>Datum<input type="date" id="wdate" required></label>
-      <button class="btn p" style="grid-column:1/-1">Speichern</button>
-     </form>
-    </div>
-    <div class="card">
-     <h2>Einträge</h2>
-     <ul class="hist" id="wlist"></ul>
+     <h2>Letzte 7 Tage</h2>
+     <small id="swavg"></small>
+     <ul class="hist" id="sweek"></ul>
     </div>
    </div>
   </div>
@@ -403,6 +392,29 @@ dialog::backdrop{background:rgba(40,8,25,.5)}
     </div>
    </div>
   </div>
+  <div class="cols" id="wcols" style="margin-top:16px">
+   <div class="stackc">
+    <div class="card">
+     <h2>Gewichtsverlauf</h2>
+     <div class="kpi" id="wkpi"></div>
+     <svg id="wchart" role="img" aria-label="Gewichtskurve"></svg>
+    </div>
+   </div>
+   <div class="stackc">
+    <div class="card">
+     <h2>Gewicht eintragen</h2>
+     <form id="wform" class="fg" style="margin-top:8px">
+      <label>Gewicht (kg)<input type="number" id="wkg" step="0.1" min="20" max="400" inputmode="decimal" required></label>
+      <label>Datum<input type="date" id="wdate" required></label>
+      <button class="btn p" style="grid-column:1/-1">Speichern</button>
+     </form>
+    </div>
+    <div class="card">
+     <h2>Einträge</h2>
+     <ul class="hist" id="wlist"></ul>
+    </div>
+   </div>
+  </div>
  </section>
 </main>
 
@@ -410,7 +422,7 @@ dialog::backdrop{background:rgba(40,8,25,.5)}
  <a href="#tagebuch" data-v="tagebuch"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg>Tagebuch</a>
  <a href="#fasten" data-v="fasten"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4"/></svg>Fasten</a>
  <a href="#rezepte" data-v="rezepte"><svg viewBox="0 0 24 24"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M9 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4"/></svg>Rezepte</a>
- <a href="#gewicht" data-v="gewicht"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M8 10a5 5 0 0 1 8 0l-3 3"/></svg>Gewicht</a>
+ <a href="#sport" data-v="sport"><svg viewBox="0 0 24 24"><circle cx="14" cy="4.5" r="2"/><path d="M8 21l3-6 3 2v5M6 12l3-4 4 1 3 4 3 1M11 15l-1-5"/></svg>Sport</a>
  <a href="#profil" data-v="profil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profil</a>
 </div></nav>
 
@@ -683,6 +695,9 @@ function rMeals(){
 function rAct(){
  const d=day(),a=d.act||[],sk=stepKcal(d.steps),bk=burned();
  $('#abig').textContent='+'+fmt(bk)+' kcal';
+ const ds=Array.from({length:7},(_,i)=>shift(cur,i-6)).reverse(),bw=ds.map(x=>burned(x)),act7=bw.filter(x=>x>0);
+ $('#swavg').textContent=act7.length?`${act7.length===1?'1 aktiver Tag':act7.length+' aktive Tage'}, zusammen +${fmt(bw.reduce((a,b)=>a+b,0))} kcal`:'Noch keine Bewegung in den letzten 7 Tagen eingetragen.';
+ $('#sweek').innerHTML=ds.map((x,i)=>{const y=day(x),n=(y.act||[]).length;return `<li${x===cur?' style="font-weight:800"':''}><span>${esc(dLabel(x))}</span><span>${y.steps?fmt(y.steps)+' Schritte':''}${y.steps&&n?' · ':''}${n?n+'× Sport':''}${!y.steps&&!n?'–':''} <b>${bw[i]?'+'+fmt(bw[i])+' kcal':''}</b></span></li>`}).join('');
  if(document.activeElement!==$('#steps'))$('#steps').value=d.steps||'';
  $('#stepk').textContent=d.steps?`${fmt(d.steps)} Schritte = +${fmt(sk)} kcal`+(d.steps<=3000?' (die ersten 3.000 Schritte stecken schon im Grundbedarf)':''):'Die ersten 3.000 Schritte stecken schon im Grundbedarf, jeder weitere zählt.';
  $('#alist').innerHTML=a.map(x=>`<li><span><b>${esc(x.n)}</b>${x.min?' · '+fmt(x.min)+' Min':''}</span><span><b>+${fmt(x.k)} kcal</b><button data-adel="${esc(x.id)}" aria-label="${esc(x.n)} löschen">×</button></span></li>`).join('');
@@ -830,13 +845,13 @@ function rCalc(){
 // ---------- Views ----------
 let view='tagebuch';
 function route(){
- const v=location.hash.slice(1);view=['tagebuch','fasten','rezepte','gewicht','profil'].includes(v)?v:'tagebuch';
+ const v=location.hash.slice(1);view=v==='gewicht'?'profil':['tagebuch','fasten','rezepte','sport','profil'].includes(v)?v:'tagebuch';
  document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+view);
  document.querySelector('.hero').hidden=view!=='tagebuch';
  if(typeof rHello==='function')rHello();
  document.querySelectorAll('nav.tabs a').forEach(a=>a.dataset.v===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  if(view==='profil')fillProfile();
- if(view==='gewicht'){if(!$('#wdate').value)$('#wdate').value=today();drawW()}
+ if(view==='profil'){if(!$('#wdate').value)$('#wdate').value=today();drawW()}
 }
 function render(){rHello();rHead();rMeals();rAct();rWater();rWeek();rFast();rWeight();rRecipes();if(view==='profil'&&!$('#pform').contains(document.activeElement))fillProfile()}
 addEventListener('hashchange',route);
